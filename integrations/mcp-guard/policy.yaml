@@ -1,0 +1,12 @@
+default: HITL
+rules:
+  - id: demo-explicit-block
+    description: Never write the blocked test receipt.
+    action: BLOCK
+    when:
+      "==": [{var: tool}, guardsaab_demo_record_blocked]
+  - id: demo-explicit-allow
+    description: Write the harmless allowed test receipt.
+    action: ALLOW
+    when:
+      "==": [{var: tool}, guardsaab_demo_record_allowed]

@@ -1,0 +1,12 @@
+default: BLOCK
+rules:
+  - id: sentinel-approved-sandbox-ticket
+    description: Permit only the explicit sandbox ticket operation from the scoped demo connector after its application approval.
+    action: ALLOW
+    when:
+      "==": [{var: tool}, sentinel_sandbox_ticket_approved]
+  - id: sentinel-deny-unapproved
+    description: Unapproved sandbox ticket requests must not execute.
+    action: BLOCK
+    when:
+      "==": [{var: tool}, sentinel_sandbox_ticket_unapproved]

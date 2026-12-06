@@ -93,6 +93,25 @@ export class JsonLogicPolicyEngine implements PolicyEngine {
     return this.policy.rules.map(({ id, description, action }) => ({ id, description, action }));
   }
 
+  /**
+   * Evaluate every declarative rule for a structured action, rather than stopping at the
+   * first match. Only the scoped Sentinel company demo uses this API. Other tool paths,
+   * including shell normalization and precedence, keep their existing behavior.
+   */
+  checkCompanyAction(tool: 'sentinel_release_dataset' | 'sentinel_publish_ferry_schedule',
+    input: Readonly<Record<string, string | number | boolean>>) {
+    const facts = Object.fromEntries(Object.entries(input).filter(([, value]) =>
+      typeof value === 'string' || typeof value === 'boolean' ||
+      (typeof value === 'number' && Number.isFinite(value))));
+    const fact = { tool, release: facts };
+    return {
+      checked: this.policy.rules.length,
+      matches: this.policy.rules.filter(rule => jsonLogic.apply(rule.when, fact) === true)
+        .map(({ id, description, action }) => ({ id, description, action })),
+      fallback: this.policy.default,
+    };
+  }
+
   /** Evaluate one command string (whole command or a single chained segment) against the rule set. */
   private evaluateOne(call: MCPToolCall, category: ToolCategory, command: string): PolicyDecision {
     const fact = this.toFact(call, category, command);
